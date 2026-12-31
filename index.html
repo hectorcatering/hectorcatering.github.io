@@ -33,6 +33,16 @@ main>nav button{max-width:170px;min-height:48px;line-height:1.2;color:var(--mute
 #mini{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:8px}#mini .tile{padding:14px;color:var(--mute);font-size:.85rem}#mini .tile b{display:block;font-size:1.6rem;letter-spacing:-.02em;color:var(--ink)}#mini .tile+.tile b{color:var(--blue)}
 .m .itemhead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;color:var(--ink);font-weight:600}.itemhead span+span{color:var(--mute);font-weight:400;white-space:nowrap}
 .m label:has(select){grid-column:1/-1}.m.closed{padding:4px 0}.m.closed>:not(.itemhead){display:none!important}
+:root[data-mode=dark]{--bg:#121611;--card:#1d231c;--ink:#f1f3ee;--mute:#a7ae9f;--line:#333d30;--fill:#2a3228;--seg:#333d30;--blue:#9fbf8f;background:#121611;color-scheme:dark}
+[data-mode=dark] body::before{background:linear-gradient(165deg,#1b2419,#121611 50%,#1d1813)}
+[data-mode=dark] h1,[data-mode=dark] h2,[data-mode=dark] main>nav.seg button[aria-pressed=true]{color:#cfe0c4}
+[data-mode=dark] main>section,[data-mode=dark] #mini .tile{background:#1d231cd9;border-color:#2f382c;box-shadow:none}
+[data-mode=dark] main>nav.seg{background:#171c16}
+[data-mode=dark] #save,[data-mode=dark] #share,[data-mode=dark] .cal .has{color:#121611}
+[data-mode=dark] .warn{color:#ff6b6b}
+#modebtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;width:44px;height:44px;padding:0;font-size:1.3rem}
+#lang{width:200px}
+@media print{:root,:root[data-mode=dark]{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#ccc;background:#fff;color-scheme:light}body::before{display:none}main>section{background:#fff!important;box-shadow:none}h1,h2{color:#000!important}#modebtn{display:none}}
 </style></head><body><main data-tab="plan">
 <div id="lang" class="seg" role="group" aria-label="Language / Idioma"><button type="button" data-l="en">English</button><button type="button" data-l="es">Español</button></div>
 <header><h1>Hector Catering</h1>Enter the event and get what to buy, who to schedule and what to charge.</header>
@@ -42,6 +52,7 @@ main>nav button{max-width:170px;min-height:48px;line-height:1.2;color:var(--mute
 <details><summary>Backup</summary><p><small>Your events sync to your account. You can also download a backup copy to keep.</small></p><p><button type="button" id="backup">Download backup</button></p><label>Restore a backup<input id="restore" type="file" accept=".json,application/json"></label><p><small id="bstat"></small></p></details></section>
 <section id="out" aria-live="polite"></section>
 <button type="button" id="menubtn" aria-label="Menu">☰</button>
+<button type="button" id="modebtn" aria-label="Dark mode / Modo oscuro">☾</button>
 <dialog id="hist" aria-labelledby="histtitle"><div class="calhead"><h2 id="histtitle">Event history</h2><button type="button" id="histclose">Close</button></div><button type="button" id="plbtn">Price list</button><input type="search" id="histq"><div id="histlist"></div></dialog>
 <dialog id="plist" aria-labelledby="pltitle"><div class="calhead"><h2 id="pltitle">Price list</h2><button type="button" id="plclose">Close</button></div><p><small>Set your usual costs and prices here. Changes inside an event apply only to that event.</small></p><div id="plbody"></div></dialog>
 <section id="bk"><div class="calhead"><button type="button" id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button type="button" id="next" aria-label="Next month">›</button></div><div id="cal" class="cal"></div><div id="daylist"></div><h2>Payments</h2><div id="pays"></div></section>
@@ -434,6 +445,7 @@ const rates=()=>{try{return JSON.parse(localStorage.getItem("overhead"))||{}}cat
 OH.forEach(id=>$(id).addEventListener("change",()=>{const o=rates();if(!(+o[id])&&+$(id).value){o[id]=$(id).value;saveRates(o)}}));
 f.addEventListener("focusin",e=>{if(e.target.type=="number"&&e.target.value==="0")e.target.select()});
 f.oninput=calc;calc();list();showBackup();setLang(lang);
+{const b=document.getElementById("modebtn"),set=d=>{document.documentElement.dataset.mode=d?"dark":"light";b.textContent=d?"☀":"☾";b.setAttribute("aria-pressed",d)};let d=false;try{d=localStorage.getItem("mode")=="dark"}catch(e){}set(d);b.onclick=()=>{d=!d;set(d);try{localStorage.setItem("mode",d?"dark":"light")}catch(e){}}}
 </script><div id="gate" role="dialog" aria-modal="true" aria-labelledby="gtitle"><form id="gform"><h2 id="gtitle">Hector Catering</h2><p id="gmsg" role="status">Conectando… / Connecting…</p><div id="gfields" hidden><label><span id="gl1"></span><input id="gemail" type="email" autocomplete="username" required></label><label><span id="gl2"></span><input id="gpass" type="password" autocomplete="current-password" required></label><button id="gin"></button><button type="button" id="gforgot"></button></div><button type="button" id="gout" hidden></button></form></div>
 <style>#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#gate[hidden]{display:none}#gform{width:min(100%,340px);display:grid;gap:12px;text-align:center}#gfields{display:grid;gap:12px}#gfields[hidden]{display:none}#gfields label{text-align:left}#gin{width:100%;background:var(--blue);color:#fff;font-weight:600}#account{text-align:center;font-size:.85rem;color:var(--mute)}@media print{#gate,#account{display:none!important}}</style>
 <script type="module">
