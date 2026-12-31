@@ -43,6 +43,14 @@ main>nav button{max-width:170px;min-height:48px;line-height:1.2;color:var(--mute
 #modebtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;width:44px;height:44px;padding:0;font-size:1.3rem}
 #lang{width:200px}
 @media print{:root,:root[data-mode=dark]{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#ccc;background:#fff;color-scheme:light}body::before{display:none}main>section{background:#fff!important;box-shadow:none}h1,h2{color:#000!important}#modebtn{display:none}}
+main>nav.seg{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);max-width:520px;margin:0 auto;padding:6px;gap:0;border-radius:36px;background:#ffffff8c;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border:1px solid #ffffffd9;box-shadow:0 10px 30px #2f3f2a33,inset 0 1px 1px #fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main>nav.seg button{flex:1 1 0;max-width:none;position:relative;z-index:1;border-radius:30px;padding:6px 2px}
+main>nav.seg button[aria-pressed=true]{background:none}
+main>nav .pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:30px;background:linear-gradient(180deg,#ffffffcc,#dfe8d5b3);border:1px solid #fff;box-shadow:0 2px 10px #2f3f2a2e,inset 0 1px 2px #fff,inset 0 -2px 6px #4f6b5226;transition:transform .45s cubic-bezier(.3,1.35,.5,1),scale .25s ease;pointer-events:none}
+main>nav.drag .pill{transition:scale .25s ease;scale:1.08 1.16}
+[data-mode=dark] main>nav.seg{background:#1f261ea6;border-color:#ffffff22;box-shadow:0 10px 30px #0008,inset 0 1px 1px #ffffff1f}
+[data-mode=dark] main>nav .pill{background:linear-gradient(180deg,#ffffff2b,#9fbf8f26);border-color:#ffffff33;box-shadow:inset 0 1px 2px #ffffff33}
+@media(prefers-reduced-motion:reduce){main>nav .pill{transition:none}}
 </style></head><body><main data-tab="plan">
 <div id="lang" class="seg" role="group" aria-label="Language / Idioma"><button type="button" data-l="en">English</button><button type="button" data-l="es">Español</button></div>
 <header><h1>Hector Catering</h1>Enter the event and get what to buy, who to schedule and what to charge.</header>
@@ -446,6 +454,15 @@ OH.forEach(id=>$(id).addEventListener("change",()=>{const o=rates();if(!(+o[id])
 f.addEventListener("focusin",e=>{if(e.target.type=="number"&&e.target.value==="0")e.target.select()});
 f.oninput=calc;calc();list();showBackup();setLang(lang);
 {const b=document.getElementById("modebtn"),set=d=>{document.documentElement.dataset.mode=d?"dark":"light";b.textContent=d?"☀":"☾";b.setAttribute("aria-pressed",d)};let d=false;try{d=localStorage.getItem("mode")=="dark"}catch(e){}set(d);b.onclick=()=>{d=!d;set(d);try{localStorage.setItem("mode",d?"dark":"light")}catch(e){}}}
+{const nav=document.querySelector("main>nav"),tabs=[...nav.querySelectorAll("button")],pill=document.createElement("span");pill.className="pill";pill.setAttribute("aria-hidden","true");nav.prepend(pill);
+ const move=i=>pill.style.transform="translateX("+i*100+"%)",rest=()=>move(Math.max(0,tabs.findIndex(b=>b.getAttribute("aria-pressed")=="true")));
+ new MutationObserver(rest).observe(nav,{subtree:true,attributes:true,attributeFilter:["aria-pressed"]});rest();
+ let from=null,drag=false,pos=0;
+ const at=x=>{const r=nav.getBoundingClientRect(),w=(r.width-12)/tabs.length;return Math.min(tabs.length-1,Math.max(0,(x-r.left-6)/w-.5))};
+ nav.onpointerdown=e=>{from=e.clientX;drag=false};
+ nav.onpointermove=e=>{if(from===null)return;if(!drag){if(Math.abs(e.clientX-from)<6)return;drag=true;try{nav.setPointerCapture(e.pointerId)}catch(x){}nav.classList.add("drag")}pos=at(e.clientX);move(pos)};
+ const end=go=>{if(from===null)return;from=null;if(!drag)return;drag=false;nav.classList.remove("drag");if(go){const b=tabs[Math.round(pos)];if(b.getAttribute("aria-pressed")!="true")b.click()}rest()};
+ nav.onpointerup=()=>end(true);nav.onpointercancel=()=>end(false)}
 </script><div id="gate" role="dialog" aria-modal="true" aria-labelledby="gtitle"><form id="gform"><h2 id="gtitle">Hector Catering</h2><p id="gmsg" role="status">Conectando… / Connecting…</p><div id="gfields" hidden><label><span id="gl1"></span><input id="gemail" type="email" autocomplete="username" required></label><label><span id="gl2"></span><input id="gpass" type="password" autocomplete="current-password" required></label><button id="gin"></button><button type="button" id="gforgot"></button></div><button type="button" id="gout" hidden></button></form></div>
 <style>#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#gate[hidden]{display:none}#gform{width:min(100%,340px);display:grid;gap:12px;text-align:center}#gfields{display:grid;gap:12px}#gfields[hidden]{display:none}#gfields label{text-align:left}#gin{width:100%;background:var(--blue);color:#fff;font-weight:600}#account{text-align:center;font-size:.85rem;color:var(--mute)}@media print{#gate,#account{display:none!important}}</style>
 <script type="module">
