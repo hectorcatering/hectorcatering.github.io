@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hector Catering</title>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hector Catering">
+<meta name="claude:search" content="A catering calculator: enter guests, hours, menu style and costs to get a shopping list, staff plan, suggested quote, cost bar, payment dates, event day timeline and packing checklist. Events can be saved on the device.">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--fill:#f2f2f4;--seg:#e8e8ed;--blue:#0071e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--fill:#2c2c2e;--seg:#2c2c2e;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#a1a1a6;--line:#38383a;--fill:#2c2c2e;--seg:#2c2c2e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:680px;margin:auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:20px}
+header{text-align:center;color:var(--mute)}h1{font-size:clamp(1.9rem,7vw,2.75rem);line-height:1.1;letter-spacing:-.02em;color:var(--ink);margin:12px 0 8px}
+h3{font-size:1rem;margin:18px 0 4px}h2{font-size:1.2rem;letter-spacing:-.01em;margin:28px 0 8px}
+.seg{display:flex;gap:2px;background:var(--seg);border-radius:12px;padding:3px}.seg button{flex:1;background:none;min-height:38px;border-radius:10px;color:var(--ink)}.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002;font-weight:600}
+#lang{align-self:center;width:220px}
+section{background:var(--card);border-radius:20px;padding:20px}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:flex;flex-direction:column;justify-content:end;gap:4px;font-size:.85rem;color:var(--mute)}
+input,select,button{font:inherit;font-size:1rem;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:10px 12px;width:100%;min-width:0;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button{cursor:pointer;width:auto;color:var(--blue)}#save{width:100%;background:var(--blue);color:#fff;font-weight:600;border-radius:14px;min-height:52px}
+summary{cursor:pointer;margin:24px 0 12px;font-weight:600}
+table{width:100%;border-collapse:collapse}td{padding:11px 0;border-bottom:1px solid var(--line)}td+td{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.quote{text-align:center;padding:8px 0 16px;color:var(--mute)}.quote b{display:block;font-size:3.25rem;letter-spacing:-.03em;line-height:1.15;color:var(--ink)}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden}.m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.m label:first-child,.m label:nth-child(2),.m label.w{grid-column:1/-1}
+main>section{display:none}#menubtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;width:44px;height:44px;padding:0;font-size:1.3rem}#hist{margin:0;padding:18px;width:min(86vw,340px);height:100%;max-height:100%;border:0;background:var(--bg,#fff);color:var(--ink);overflow:auto;box-sizing:border-box}#hist::backdrop{background:rgba(0,0,0,.35)}#hist input{width:100%;box-sizing:border-box;margin-top:12px}#hist h3{margin:18px 0 6px}#hist .ev{display:block;width:100%;text-align:left;margin-bottom:8px;color:var(--ink)}#hist .ev small{display:block}main[data-tab=plan] #plan,main[data-tab=details] #out,main[data-tab=client] #cq,main[data-tab=book] #bk{display:block}nav button{font-size:.85rem;padding:6px 4px}.calhead{display:flex;align-items:center;justify-content:space-between}.calhead h2{margin:0}.calhead h2::first-letter{text-transform:uppercase}.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;text-align:center}.cal button{padding:4px 0;width:100%;color:var(--ink)}.cal .has{background:var(--blue);color:#fff;font-weight:700}.cal .dbl{background:#c4261d;color:#fff;font-weight:700}.warn{color:#d70015;font-weight:600}.pay{padding:14px 0;border-bottom:1px solid var(--line)}#doc h2{margin-top:20px}#doc ul{margin:0;padding-left:20px}#cqform{display:grid;gap:12px;margin-bottom:24px}textarea{font:inherit;color:var(--ink);background:var(--fill);border:0;border-radius:10px;padding:10px 12px;width:100%}@media print{:root,:root[data-theme=dark]{--bg:#fff;--card:#fff;--ink:#000;--mute:#333;--line:#ccc}#lang,header,nav,#menubtn,#hist,#plan,#out,#bk,#cqform{display:none!important}#cq{display:block!important;padding:0}}#bottles .g{align-items:start}#bottles .g label{justify-content:start}.hits{display:flex;flex-direction:column;margin-top:4px}.hits button{width:100%;text-align:left;border-radius:0;border-bottom:1px solid var(--line)}.hits button:first-child{border-radius:10px 10px 0 0}.hits button:last-child{border-radius:0 0 10px 10px;border:0}.k{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:8px}td input{width:20px;min-height:20px;height:20px;margin:0 10px 0 0;accent-color:var(--blue)}td label{flex-direction:row;align-items:center;justify-content:start;gap:0;font-size:1rem;color:var(--ink)}
+</style></head><body><main data-tab="plan">
+<div id="lang" class="seg" role="group" aria-label="Language / Idioma"><button type="button" data-l="en">English</button><button type="button" data-l="es">Español</button></div>
+<header><h1>Hector Catering</h1>Enter the event and get what to buy, who to schedule and what to charge.</header>
+<nav class="seg"><button type="button" data-t="plan" aria-pressed="true">Plan event</button><button type="button" data-t="details" aria-pressed="false">Event details</button><button type="button" data-t="client" aria-pressed="false">Client quote</button><button type="button" data-t="book" aria-pressed="false">Bookings</button></nav>
+<section id="plan"><div id="mini"></div><form id="f" onsubmit="return false"></form>
+<div id="clash" class="warn" role="status"></div><p><button id="save">Save event</button></p><div id="saved"></div>
+<details><summary>Backup</summary><p><small>Your events sync to your account. You can also download a backup copy to keep.</small></p><p><button type="button" id="backup">Download backup</button></p><label>Restore a backup (replaces the data on this device)<input id="restore" type="file" accept=".json,application/json"></label><p><small id="bstat"></small></p></details></section>
+<section id="out" aria-live="polite"></section>
+<button type="button" id="menubtn" aria-label="Menu">☰</button>
+<dialog id="hist" aria-labelledby="histtitle"><div class="calhead"><h2 id="histtitle">Event history</h2><button type="button" id="histclose">Close</button></div><input type="search" id="histq"><div id="histlist"></div></dialog>
+<section id="bk"><div class="calhead"><button type="button" id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button type="button" id="next" aria-label="Next month">›</button></div><div id="cal" class="cal"></div><div id="daylist"></div><h2>Payments</h2><div id="pays"></div></section>
+<section id="cq"><div id="cqform"><label>Your business name<input id="biz" type="text"></label><label>Client name<input id="client" type="text"></label><label>Your phone or email<input id="contact" type="text"></label><label>Notes or terms for the client<textarea id="notes" rows="3"></textarea></label><button type="button" id="print">Print or save as PDF</button><button type="button" id="share">Send as text</button><small id="sent"></small></div><div id="doc"></div></section>
+</main>
+<script>
+const groups={
+"Event":[["name","Event name","","text"],["date","Date","","date"],["start","Start time","18:00","time"],["address","Event address","","text"],["adults","Adults",100],["kids","Children",0],["hours","Hours of service",4],["meal","Food",["Full meal","Appetizers only"]],["style","Service",["Buffet","Plated"]],["place","Location",["Indoors","Outdoors"]],["ivu","IVU sales tax (%)",11.5]],
+"Drinks":[["nBeer","Beers (total)",""],["nWine","Wine bottles (total)",""],["nCock","Cocktails (total)",""],["tWater","Water bottles (total)",""],["tSoda","Sodas (total)",""],["tJuice","Juices (total)",""]],
+"Allergies and diets":[["dVeg","Vegetarian guests",""],["dVegan","Vegan guests",""],["dGluten","Gluten free guests",""],["dDairy","Dairy free guests",""],["dNuts","Nut allergies",""],["dShell","Shellfish allergies",""],["dNotes","Other allergies or notes (no guest names needed)","","text"]],"Overhead":[["oMonth","Monthly fixed costs: vehicle, insurance, permits ($)",""],["oEvents","Events per month",""],["oHours","Your own hours on this event",""],["oRate","Your pay per hour ($)",""]],"Your costs (examples, change them)":[["cBeer","Per beer ($)",1.25],["cWine","Per wine bottle ($)",10],["cLiq","Per liquor bottle ($)",22],["cSoft","Per soft drink ($)",.6],["cWater","Per water ($)",.25],["cJuice","Per juice ($)",.8],["cIce","Ice per lb ($)",.35],["nServ","Number of servers",""],["nBar","Number of bartenders",""],["wage","Staff pay per hour ($)",15],["margin","Target profit (%)",30]]};
+const f=document.getElementById("f"),$=id=>document.getElementById(id);
+for(const[title,list]of Object.entries(groups)){
+ const box=document.createElement(title[0]=="Y"?"details":"div");
+ box.innerHTML=(title[0]=="Y"?`<summary>${title}</summary>`:`<h2>${title}</h2>`)+'<div class="g">'+list.map(([id,l,v,t])=>`<label>${l}${Array.isArray(v)?`<select id="${id}">${v.map(o=>`<option value="${o}">${o}</option>`).join("")}</select>`:`<input id="${id}" type="${t||"number"}" value="${v}" ${t?"":'min="0" step="any"'}>`}</label>`).join("")+"</div>";
+ f.append(box)}
+const ids=Object.values(groups).flat().map(x=>x[0]);
+let menu=[];try{menu=JSON.parse(localStorage.getItem("menu"))||[]}catch(e){}
+const mbox=document.createElement("div");
+mbox.innerHTML='<h2>Food menu</h2><small>Start typing and tap a match. Your main food and appetizers replace the general estimate. Desserts are added on top.</small><div id="items"></div><details><summary>Saved foods</summary><div id="bank"></div></details><label>Charge for everything not itemized ($, blank to calculate)<input id="fee" type="number" min="0" step="any"></label>';
+f.insertBefore(mbox,f.children[1]);ids.push("fee");
+const esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const keep=()=>{try{localStorage.setItem("menu",JSON.stringify(menu))}catch(e){}};
+const CATS=[["app","Appetizers","qty",["Empanadillas", "Empanadillas de pizza", "Alcapurrias", "Bacalaítos", "Sorullitos", "Croquetas", "Rellenos de papa", "Pastelillos", "Quesitos", "Arañitas", "Tostones rellenos", "Mini mofongos", "Albóndigas", "Alitas de pollo", "Pinchos de pollo", "Pinchos de cerdo", "Longaniza", "Queso frito", "Canapés", "Sandwichitos de mezcla", "Mini sliders", "Ceviche", "Guacamole y nachos", "Dips y galletas", "Bandeja de frutas", "Bandeja de quesos", "Bandeja de vegetales", "Tabla de charcutería"]],["main","Main food","each",["Arroz con gandules", "Arroz blanco", "Arroz con pollo", "Arroz mamposteao", "Arroz chino", "Habichuelas guisadas", "Pernil", "Lechón asado", "Pavochón", "Pollo al horno", "Pollo guisado", "Pechuga a la parrilla", "Pechuga rellena", "Chuletas", "Carne guisada", "Carne mechada", "Churrasco", "Bistec encebollado", "Filete de pescado", "Bacalao guisado", "Camarones al ajillo", "Paella", "Lasaña", "Pasta Alfredo", "Pasteles", "Mofongo", "Yuca al mojo", "Viandas en escabeche", "Guineos en escabeche", "Amarillos", "Tostones", "Ensalada de papa", "Ensalada de coditos", "Ensalada verde", "Ensalada César", "Panecillos", "Desayuno", "Revoltillo", "Tostadas francesas", "Pancakes", "Almuerzo", "Cena"]],["des","Desserts","each",["Tembleque", "Arroz con dulce", "Flan", "Flan de queso", "Bizcocho", "Bizcocho tres leches", "Cheesecake", "Brazo gitano", "Budín de pan", "Majarete", "Dulce de coco", "Dulce de lechosa", "Cupcakes", "Brownies", "Galletas", "Mantecado", "Frutas frescas", "Mesa de postres"]]];
+const n=id=>Math.max(0,+$(id).value||0),up=x=>Math.ceil(x-1e-9),money=x=>"$"+(Math.round(x)||0).toLocaleString("en-US");
+const sell=it=>it.unit=="lb"?Math.max(0,+it.cost||0)+Math.max(0,+it.add||0):Math.max(0,+it.price||0);
+const OLD={breakfast:"main",lunch:"main",dinner:"main",charc:"app",emp:"app"};
+const upgrade=it=>{if(OLD[it.cat])it.cat=OLD[it.cat];if(it.unit=="lb"&&it.add===undefined){const c=+it.cost||0,v=it.markup!==undefined&&it.markup!==""?c*it.markup/100:+it.price>0?it.price-c:"";it.add=v===""?"":Math.max(0,Math.round(v*100)/100)}return it};
+let bank=[];try{bank=JSON.parse(localStorage.getItem("bank"))||[]}catch(e){}
+bank.forEach(upgrade);
+const same=(a,b)=>(a.cat||"main")==(b.cat||"main")&&(a.unit||"each")==(b.unit||"each")&&a.name.trim().toLowerCase()==b.name.trim().toLowerCase();
+function remember(it){if(!it.name.trim())return;const c={cat:it.cat||"main",unit:it.unit||"each",name:it.name.trim(),per:it.per,cost:it.cost,price:it.price,add:it.add,yield:it.yield},i=bank.findIndex(b=>same(b,c));i<0?bank.push(c):bank[i]=c;bank.sort((a,b)=>a.name.localeCompare(b.name));storeBank()}
+function storeBank(){try{localStorage.setItem("bank",JSON.stringify(bank))}catch(e){}drawBank()}
+const label=b=>b.name+(sell(upgrade(b))?", $"+sell(b).toFixed(2)+(b.unit=="lb"?"/lb":""):"");
+function drawBank(){
+ const box=document.getElementById("bank");box.textContent=bank.length?"":"Foods you type are saved here.";
+ bank.forEach((b,i)=>{const row=document.createElement("p"),name=document.createElement("span"),del=document.createElement("button");name.textContent=label(b)+" ";del.type="button";del.textContent="Delete";del.onclick=()=>{bank.splice(i,1);storeBank()};row.append(name,del);box.append(row)})}
+function drawMenu(){const box=document.getElementById("items");box.textContent="";
+ CATS.forEach(([cat,title,unit,common])=>{const sec=document.createElement("div"),h=document.createElement("h3");h.textContent=title;sec.append(h);box.append(sec);
+  menu.forEach((it,i)=>{if((it.cat||"main")!=cat)return;const row=document.createElement("div");row.className="m";
+   const lb=it.unit=="lb",qt=it.unit=="qty",bt=it.unit=="batch",main=(it.cat||"main")=="main",note=document.createElement("small");note.style.gridColumn="1/-1";
+   const sum=()=>{if(bt){const y=+it.yield||0;note.textContent=y?"Cost per serving: $"+(Math.max(0,+it.cost||0)/y).toFixed(2):"Enter how many servings one batch makes.";return}if(!lb)return;const w=Math.max(0,+it.total||0),c=Math.max(0,+it.cost||0),pr=sell(it);note.textContent="Selling price $"+pr.toFixed(2)+" per lb, total charge "+money(w*pr)+", profit "+money(w*(pr-c))};
+   (lb?[["name","Food name","text"],["total","Pounds bought","number"],["cost","Price you paid per lb ($)","number"],["add","Markup per lb ($)","number"]]:qt?[["name","Food name","text"],["total","Quantity","number"],["cost","Your cost each ($)","number"],["price","Price you charge each ($)","number"]]:bt?[["name","Food name","text"],["per","Servings per guest","number"],["yield","Servings per batch","number"],["cost","Cost per batch ($)","number"],["price","Price you charge per serving ($)","number"]]:[["name","Food name","text"],["per","Servings per guest","number"],["cost","Your cost each ($)","number"],["price","Price you charge each ($)","number"]]).forEach(([key,text,type])=>{const l=document.createElement("label"),x=document.createElement("input");x.type=type;if(type=="number"){x.min=0;x.step="any"}x.value=it[key]??"";if(key=="per"&&main)x.dataset.share=1;x.oninput=()=>{it[key]=x.value;keep();sum()};x.onchange=()=>remember(it);l.append(text,x);row.append(l)});
+   const ul=document.createElement("label"),u=document.createElement("select");
+   [["batch","By batch"],["each","By serving"],["lb","By pound"],["qty","By quantity"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;u.append(o)});u.value=it.unit||"each";
+   u.onchange=()=>{it.unit=u.value;it.per=main?"":1;it.cost=it.price=it.total=it.add=it.yield="";keep();drawMenu();calc()};
+   ul.append("How to measure",u);row.firstChild.after(ul);if(lb||bt){row.append(note);sum()}
+   const del=document.createElement("button");del.type="button";del.textContent="Remove";del.onclick=()=>{menu.splice(i,1);keep();drawMenu();calc()};row.append(del);sec.append(row)});
+  const find=document.createElement("label"),q=document.createElement("input"),hits=document.createElement("div");q.type="text";q.autocomplete="off";q.dataset.cat=cat;hits.className="hits";find.append("Type to add food",q);
+  const plain=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  const choose=item=>{menu.push(item);remember(item);keep();drawMenu();calc()};
+  const fresh=name=>({cat,unit:cat=="main"?"batch":unit,name,per:cat=="main"?"":1,cost:"",price:""});
+  q.oninput=e=>{e.stopPropagation();hits.textContent="";const typed=plain(q.value);if(!typed)return;
+   const saved=bank.filter(b=>b.cat==cat),used=saved.map(b=>plain(b.name));
+   const all=[...saved.map(b=>[b.name,label(b),()=>{const item=upgrade({...b});delete item.total;if(cat=="main")item.per="";choose(item)}]),...common.filter(c=>!used.includes(plain(c))).map(c=>[c,c,()=>choose(fresh(c))])];
+   const found=all.filter(x=>plain(x[0]).includes(typed)).sort((x,y)=>plain(y[0]).startsWith(typed)-plain(x[0]).startsWith(typed)).slice(0,8);
+   if(!all.some(x=>plain(x[0])==typed))found.push([q.value,'Add "'+q.value.trim()+'"',()=>choose(fresh(q.value.trim()))]);
+   found.forEach(([,text,pick])=>{const o=document.createElement("button");o.type="button";o.textContent=text;o.onclick=pick;hits.append(o)})};
+  q.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();hits.firstChild?.click()}};
+  sec.append(find,hits)});drawBank()}
+let bottles=[],brands=[];try{bottles=JSON.parse(localStorage.getItem("bottles"))||[];brands=JSON.parse(localStorage.getItem("brands"))||[]}catch(e){}
+const COMMON={"beer": ["Medalla Light", "Coors Light", "Heineken", "Corona", "Michelob Ultra", "Budweiser", "Bud Light", "Miller Lite", "Modelo Especial", "Stella Artois", "Presidente", "Magna"], "wine": ["Barefoot", "Yellow Tail", "Casillero del Diablo", "Josh Cellars", "Kendall Jackson", "Santa Margherita", "Beringer", "Riunite", "Freixenet", "Moët & Chandon"], "liq": ["Don Q", "Bacardí", "Ron del Barrilito", "Captain Morgan", "Tito's", "Absolut", "Grey Goose", "Smirnoff", "Tanqueray", "Bombay Sapphire", "José Cuervo", "Patrón", "Don Julio", "Johnnie Walker", "Dewar's", "Buchanan's", "Chivas Regal", "Jack Daniel's", "Jameson", "Hennessy"], "soft": ["Coca Cola", "Coca Cola Zero", "Diet Coke", "Sprite", "Pepsi", "7 Up", "Fanta", "Kola Champagne", "Coco Rico", "Malta India", "Canada Dry Ginger Ale", "Schweppes"], "water": ["Nikini", "Cristalia", "Dasani", "Aquafina", "Perrier", "San Pellegrino"], "juice": ["Jugo de china", "Jugo de parcha", "Jugo de piña", "Jugo de acerola", "Cranberry", "Tropicana", "Minute Maid", "Lotus"], "other": ["Café", "Té frío", "Limonada", "Coquito", "Sangría", "Mojito", "Piña colada"]};
+const TYPES=[["beer","Beer","cBeer"],["wine","Wine","cWine"],["liq","Liquor","cLiq"],["soft","Soda","cSoft"],["water","Water","cWater"],["juice","Juice","cJuice"],["other","Other drinks",""]];
+const keepB=()=>{try{localStorage.setItem("bottles",JSON.stringify(bottles));localStorage.setItem("brands",JSON.stringify(brands))}catch(e){}};
+let on=new Set();try{on=new Set(JSON.parse(localStorage.getItem("drinks"))||[])}catch(e){}
+const keepOn=()=>{try{localStorage.setItem("drinks",JSON.stringify([...on]))}catch(e){}};
+const showOn=()=>{document.querySelectorAll("[data-d]").forEach(x=>x.hidden=!on.has(x.dataset.d));document.querySelectorAll("[data-on]").forEach(x=>x.hidden=on.has(x.dataset.on))};
+const bbox=document.createElement("div");
+bbox.innerHTML='<small>Only the drinks you add are counted. Leave a total blank to use the estimate shown in gray.</small><h3>Add what this event needs</h3><p id="picks"></p><div id="bottles"></div><datalist id="brandlist"></datalist>';
+const oldGrid=$("nBeer").closest(".g");oldGrid.after(bbox);
+[["beer","Beer",["nBeer","cBeer"]],["wine","Wine",["nWine","cWine"]],["liq","Liquor and cocktails",["nCock","cLiq"]],["soft","Soda",["tSoda","cSoft"]],["water","Water",["tWater","cWater"]],["juice","Juice",["tJuice","cJuice"]],["other","Other drinks",[]],["ice","Ice",["cIce"]]].forEach(([type,title,fields])=>{
+ const h=document.createElement("h3"),grid=document.createElement("div");h.textContent=title;grid.className="g";fields.forEach(id=>grid.append($(id).closest("label")));
+ const sec=document.createElement("div"),off=document.createElement("button");sec.dataset.d=type;off.type="button";off.textContent="Remove drink";off.onclick=()=>{on.delete(type);keepOn();calc()};sec.append(h,grid);$("bottles").append(sec);
+ const pick=document.createElement("button");pick.type="button";pick.textContent=title;pick.dataset.on=type;pick.onclick=()=>{on.add(type);keepOn();calc()};$("picks").append(pick," ");
+ if(type=="ice"){sec.append(off);return}const list=document.createElement("div"),add=document.createElement("button");list.dataset.brands=type;add.type="button";add.dataset.type=type;add.textContent=type=="other"?"Add other drink":"Add brand";sec.append(list,add," ",off)});
+oldGrid.remove();
+function drawBrands(){$("brandlist").textContent="";brands.forEach(b=>{const o=document.createElement("option");o.value=b.brand;$("brandlist").append(o)})}
+function drawBottles(){document.querySelectorAll("[data-brands]").forEach(b=>b.textContent="");
+ bottles.forEach((it,i)=>{const row=document.createElement("div");row.className="m";
+  const inputs={};
+  [["brand","Brand or drink name","text"],["qty","Quantity (blank to calculate)","number"],["cost","Your cost each ($)","number"],["price","Price you charge each ($)","number"]].forEach(([key,text,type])=>{const l=document.createElement("label"),x=document.createElement("input");x.type=type;if(type=="number"){x.min=0;x.step="any"}else x.placeholder={water:"Nikini",soft:"Coca Cola, Sprite",juice:"Jugo de china, parcha",other:"Café, limonada"}[it.type]||"Medalla, Don Q";if(key=="brand")l.className="w";x.value=it[key]??"";inputs[key]=x;
+   x.oninput=()=>{it[key]=x.value;keepB()};
+   x.onchange=()=>{const name=it.brand.trim();if(!name)return;const found=brands.find(b=>b.brand.toLowerCase()==name.toLowerCase());
+    if(key=="brand"&&found){["cost","price"].forEach(k=>{if(!it[k]){it[k]=found[k];inputs[k].value=found[k]}});}
+    const rec={brand:name,type:it.type,cost:it.cost,price:it.price};found?Object.assign(found,rec):(rec.cost||rec.price)&&brands.push(rec);keepB();drawBrands();calc()};
+   l.append(text,x);row.append(l);
+   if(key=="brand"){x.autocomplete="off";const hits=document.createElement("div");hits.className="hits";hits.style.gridColumn="1/-1";row.append(hits);
+    const plain=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+    const choose=name=>{it.brand=x.value=name;hits.textContent="";const found=brands.find(b=>plain(b.brand)==plain(name));
+     if(found){["cost","price"].forEach(k=>{if(!it[k]){it[k]=found[k]??"";inputs[k].value=it[k]}})}else brands.push({brand:name,type:it.type,cost:it.cost,price:it.price});keepB();calc()};
+    x.addEventListener("input",()=>{hits.textContent="";const typed=plain(x.value);if(!typed)return;
+     const names=[...brands.filter(b=>b.type==it.type).map(b=>b.brand),...COMMON[it.type]].filter((v,i,a)=>a.findIndex(w=>plain(w)==plain(v))==i);
+     const found=names.filter(v=>plain(v).includes(typed)).sort((a,b)=>plain(b).startsWith(typed)-plain(a).startsWith(typed)).slice(0,6).map(v=>[v,v]);
+     if(!names.some(v=>plain(v)==typed))found.push([x.value.trim(),'Add "'+x.value.trim()+'"']);
+     found.forEach(([name,text])=>{const o=document.createElement("button");o.type="button";o.textContent=text;o.onmousedown=e=>e.preventDefault();o.onclick=()=>choose(name);hits.append(o)})});
+    x.addEventListener("blur",()=>setTimeout(()=>hits.textContent="",200))}});
+  const del=document.createElement("button");del.type="button";del.textContent="Remove";del.onclick=()=>{bottles.splice(i,1);keepB();drawBottles();calc()};row.append(del);document.querySelector(`[data-brands="${it.type}"]`)?.append(row)})}
+$("bottles").onclick=e=>{const type=e.target.dataset.type;if(!type)return;bottles.push({type,brand:"",qty:"",cost:"",price:""});keepB();drawBottles();calc()};
+drawBrands();drawBottles();
+let misc=[];try{misc=JSON.parse(localStorage.getItem("misc"))||[]}catch(e){}
+const keepM=()=>{try{localStorage.setItem("misc",JSON.stringify(misc))}catch(e){}};
+const xbox=document.createElement("div");
+xbox.innerHTML='<h2>Materials and miscellaneous</h2><small>Plates, cups, tables, decorations, gas, transport and anything else you bring or pay for.</small><label>Type to add an item<input id="mq" type="text" autocomplete="off"></label><div id="mhits" class="hits"></div><div id="misc"></div><details><summary>Saved items</summary><div id="mbank"></div></details>';
+mbox.after(xbox);xbox.append($("fee").closest("label"));
+const ITEMS=[["Platos", "Plates"], ["Platos de postre", "Dessert plates"], ["Vasos", "Cups"], ["Copas de vino", "Wine glasses"], ["Copas de champán", "Champagne flutes"], ["Vasos para shots", "Shot glasses"], ["Tazas de café", "Coffee cups"], ["Cubiertos", "Cutlery"], ["Tenedores", "Forks"], ["Cucharas", "Spoons"], ["Cuchillos", "Knives"], ["Servilletas", "Napkins"], ["Sorbetos", "Straws"], ["Palillos", "Toothpicks"], ["Manteles", "Tablecloths"], ["Caminos de mesa", "Table runners"], ["Mesas", "Tables"], ["Mesas altas", "Cocktail tables"], ["Sillas", "Chairs"], ["Carpas", "Tents"], ["Barra portátil", "Portable bar"], ["Neveritas", "Coolers"], ["Bolsas de hielo", "Ice bags"], ["Cubetas para hielo", "Ice buckets"], ["Pinzas para hielo", "Ice tongs"], ["Bandejas", "Trays"], ["Calentadores de comida", "Chafing dishes"], ["Combustible para calentadores", "Chafing fuel"], ["Utensilios de servir", "Serving utensils"], ["Jarras", "Pitchers"], ["Dispensadores de bebidas", "Drink dispensers"], ["Cafetera", "Coffee maker"], ["Estufa portátil", "Portable stove"], ["Gas propano", "Propane"], ["Freidora", "Fryer"], ["Aceite", "Cooking oil"], ["Microondas", "Microwave"], ["Planta eléctrica", "Generator"], ["Extensiones eléctricas", "Extension cords"], ["Luces", "Lights"], ["Abanicos", "Fans"], ["Bocina y música", "Speaker and music"], ["Decoraciones", "Decorations"], ["Flores", "Flowers"], ["Centros de mesa", "Centerpieces"], ["Globos", "Balloons"], ["Velas", "Candles"], ["Envases para llevar", "Takeout containers"], ["Papel de aluminio", "Aluminum foil"], ["Papel plástico", "Plastic wrap"], ["Guantes", "Gloves"], ["Redecillas para el pelo", "Hair nets"], ["Delantales", "Aprons"], ["Uniformes", "Uniforms"], ["Desinfectante de manos", "Hand sanitizer"], ["Jabón de fregar", "Dish soap"], ["Toallas de papel", "Paper towels"], ["Productos de limpieza", "Cleaning supplies"], ["Bolsas de basura", "Trash bags"], ["Zafacones", "Trash cans"], ["Botiquín de primeros auxilios", "First aid kit"], ["Extintor", "Fire extinguisher"], ["Abridores y sacacorchos", "Bottle openers and corkscrews"], ["Cocteleras", "Cocktail shakers"], ["Mezcladores para cócteles", "Cocktail mixers"], ["Limones", "Limes"], ["Azúcar", "Sugar"], ["Café", "Coffee"], ["Leche", "Milk"], ["Condimentos y salsas", "Condiments and sauces"], ["Gasolina", "Gas"], ["Transporte", "Transportation"], ["Estacionamiento", "Parking"], ["Alquiler de equipo", "Equipment rental"], ["Permisos", "Permits"]];
+let mbank=[];try{mbank=JSON.parse(localStorage.getItem("mbank"))||[]}catch(e){}
+const flat=v=>v.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function drawMbank(){const box=$("mbank");box.textContent=mbank.length?"":"Items you add are saved here.";
+ mbank.forEach((b,i)=>{const row=document.createElement("p"),name=document.createElement("span"),del=document.createElement("button");name.textContent=b.name+" ";del.type="button";del.textContent="Delete";del.onclick=()=>{mbank.splice(i,1);storeM()};row.append(name,del);box.append(row)})}
+function storeM(){try{localStorage.setItem("mbank",JSON.stringify(mbank))}catch(e){}drawMbank()}
+function saveItem(it){const name=it.name.trim();if(!name)return;const rec={name,cost:it.cost,add:it.add},i=mbank.findIndex(b=>flat(b.name)==flat(name));i<0?mbank.push(rec):mbank[i]=rec;mbank.sort((a,b)=>a.name.localeCompare(b.name));storeM()}
+function addItem(name){const b=mbank.find(x=>flat(x.name)==flat(name)),it={name,qty:1,cost:b?b.cost:"",add:b?b.add:""};misc.push(it);saveItem(it);keepM();$("mq").value="";$("mhits").textContent="";drawMisc();calc()}
+$("mq").oninput=e=>{e.stopPropagation();const box=$("mhits"),q=$("mq").value,typed=flat(q);box.textContent="";if(!typed)return;
+ const names=[...mbank.map(b=>({name:b.name,keys:[b.name]})),...ITEMS.map(([es,en])=>({name:lang=="es"?es:en,keys:[es,en]}))].filter((x,i,a)=>a.findIndex(y=>y.keys.some(k=>x.keys.some(w=>flat(w)==flat(k))))==i);
+ const found=names.filter(x=>x.keys.some(k=>flat(k).includes(typed))).sort((a,b)=>b.keys.some(k=>flat(k).startsWith(typed))-a.keys.some(k=>flat(k).startsWith(typed))).slice(0,8).map(x=>[x.name,x.name]);
+ if(!names.some(x=>x.keys.some(k=>flat(k)==typed)))found.push([q.trim(),'Add "'+q.trim()+'"']);
+ found.forEach(([name,text])=>{const o=document.createElement("button");o.type="button";o.textContent=text;o.onclick=()=>addItem(name);box.append(o)})};
+$("mq").onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();$("mhits").firstChild?.click()}};
+drawMbank();
+function drawMisc(){const box=$("misc");box.textContent="";
+ misc.forEach((it,i)=>{const row=document.createElement("div");row.className="m";
+  [["name","Item","text"],["qty","Quantity","number"],["cost","Your cost each ($)","number"],["add","Markup each ($)","number"]].forEach(([key,text,type])=>{const l=document.createElement("label"),x=document.createElement("input");x.type=type;if(type=="number"){x.min=0;x.step="any"}if(key=="name")l.className="w";x.value=it[key]??"";x.oninput=()=>{it[key]=x.value;keepM()};x.onchange=()=>saveItem(it);l.append(text,x);row.append(l)});
+  const del=document.createElement("button");del.type="button";del.textContent="Remove";del.onclick=()=>{misc.splice(i,1);keepM();drawMisc();calc()};row.append(del);box.append(row)})}
+drawMisc();
+menu.forEach(upgrade);menu.forEach(it=>{if(it.name&&!bank.some(b=>same(b,it)))remember(it)});drawMenu();
+function calc(){
+ showOn();
+ const a=n("adults"),k=n("kids"),g=a+k,h=n("hours"),out=$("outdoor")||$("place").value=="Outdoors",meal=$("meal").value=="Full meal",plated=$("style").value=="Plated";
+ const per=h?h+1:0,d=a*per*1.1,num=(id,est)=>{$(id).placeholder=Math.ceil(est-1e-9);return $(id).value===""?est:n(id)};
+ const beer=on.has("beer")?up(num("nBeer",d*.5)):0,wine=on.has("wine")?up(num("nWine",d*.2/5)):0,cocks=on.has("liq")?num("nCock",d*.3):0,liq=up(cocks/16),soft=on.has("soft")?up(num("tSoda",g*1.1)):0,juice=on.has("juice")?n("tJuice"):0;
+ const water=on.has("water")?up(num("tWater",up(g*(out?2:1)*1.1))):0,ice=on.has("ice")?up(g*(out?2:1.5)):0,app=up((a+k/2)*(meal?5:11)*1.1),prot=meal?up((a+k/2)*7/16*1.1):0,side=meal?up(g*2*1.1):0;
+ const servers=up(num("nServ",up(g/(plated?13:25)))),bar=up(num("nBar",beer+wine+liq?up(a/60):0)),staff=servers+bar;
+ const need={beer,wine,liq,soft,water,juice,other:0},left={},poured=[];
+ TYPES.forEach(([type,,unit])=>{const list=on.has(type)?bottles.filter(b=>b.type==type):[];if(!list.length){left[type]=need[type];return}
+  const blank=list.filter(b=>b.qty===""),rest=Math.max(0,need[type]-list.reduce((t,b)=>t+Math.max(0,+b.qty||0),0));
+  list.forEach(b=>{const q=b.qty===""?up(rest/blank.length):Math.max(0,+b.qty||0),c=b.cost===""?(unit?n(unit):0):Math.max(0,+b.cost||0),priced=b.price!=="";poured.push({type,name:b.brand||"Unnamed item",qty:q,cost:q*c,priced,price:Math.max(0,+b.price||0),charge:priced?q*Math.max(0,+b.price||0):0})});
+  left[type]=blank.length?0:rest});
+ const drinks=poured.reduce((t,x)=>t+x.cost,0)+left.beer*n("cBeer")+left.wine*n("cWine")+left.liq*n("cLiq")+left.soft*n("cSoft")+left.water*n("cWater")+left.juice*n("cJuice")+ice*n("cIce");
+ const eat=a+k/2,isMain=it=>(it.cat||"main")=="main"&&(!it.unit||it.unit=="each"||it.unit=="batch"),blanks=menu.filter(it=>isMain(it)&&it.per===""),share=Math.max(0,1-menu.filter(it=>isMain(it)&&it.per!=="").reduce((t,it)=>t+(+it.per||0),0))/(blanks.length||1);
+ document.querySelectorAll("[data-share]").forEach(x=>x.placeholder=+share.toFixed(2));
+ const lines=menu.map(it=>{const per=isMain(it)&&it.per===""?share:Math.max(0,+it.per||0),c=Math.max(0,+it.cost||0),pr=sell(it),lb=it.unit=="lb",qt=it.unit=="qty",total=Math.max(0,+it.total||0),buy=lb||qt?total:up(eat*per*1.1),sold=lb||qt?total:up(eat*per),bt=it.unit=="batch",batches=bt&&+it.yield>0?up(buy/it.yield):0;return{batches,qt,lb,sold,cat:it.cat||"main",price:pr,name:it.name||"Unnamed item",buy,cost:bt?batches*c:buy*c,charge:sold*pr}});
+ const things=misc.map(it=>{const q=Math.max(0,+it.qty||0),c=Math.max(0,+it.cost||0),priced=it.add!=="",each=c+Math.max(0,+it.add||0);return{name:it.name||"Unnamed item",qty:q,cost:q*c,priced,each,charge:priced?q*each:0}});
+ const miscCost=things.reduce((t,x)=>t+x.cost,0),miscCharge=things.reduce((t,x)=>t+x.charge,0),miscCovered=things.reduce((t,x)=>t+(x.priced?x.cost:0),0);
+ const own=lines.length>0||poured.some(x=>x.priced)||things.some(x=>x.priced),foodCharge=lines.reduce((t,x)=>t+x.charge,0),drinkCharge=poured.reduce((t,x)=>t+x.charge,0),drinkCovered=poured.reduce((t,x)=>t+(x.priced?x.cost:0),0);
+ const has=c=>lines.some(x=>x.cat==c),meals=["main","breakfast","lunch","dinner"].some(has),snacks=["app","charc","emp"].some(has),eApp=snacks?0:app,eProt=meals?0:prot,eSide=meals?0:side,menuCost=lines.reduce((t,x)=>t+x.cost,0);
+ const food=menuCost,labor=staff*(h+3)*n("wage"),overhead=(n("oEvents")?n("oMonth")/n("oEvents"):0)+n("oHours")*n("oRate"),cost=drinks+food+labor+miscCost+overhead;
+ const keepRate=1-Math.min(n("margin"),90)/100,fee=$("fee").value===""?(cost-menuCost-drinkCovered-miscCovered)/keepRate:n("fee");
+ const price=own?foodCharge+drinkCharge+miscCharge+fee:cost/keepRate;
+ const rows=r=>"<table>"+r.filter(x=>x[1]).map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")+"</table>";
+ $("out").innerHTML=`<div class="quote">${own?"Your quote":"Suggested quote"}<b>${money(price)}</b>${g?money(price/g)+" per guest, ":""}${money(price-cost)} profit</div>
+ <h2>Shopping list (${g} guests)</h2>${rows([...poured.map(x=>[esc(x.name),x.qty]),["Beers",left.beer],["Wine bottles (750 ml)",left.wine],["Liquor bottles (750 ml)",left.liq],["Soft drinks",left.soft],["Waters (500 ml)",left.water],["Juices",left.juice],["Ice (lb)",ice],...lines.map(x=>[esc(x.name)+(x.lb?" (lb)":x.qt?" (units)":" (servings)"),x.buy]),...lines.map(x=>[esc(x.name)+" (batches)",x.batches]),["Appetizer pieces",eApp],["Protein, cooked (lb)",eProt],["Side servings",eSide]])}
+ ${own?`<h2>Menu pricing</h2>${CATS.filter(c=>has(c[0])).map(c=>{const l=lines.filter(x=>x.cat==c[0]);return `<h3>${c[1]}</h3>`+rows([...l.map(x=>[esc(x.name),"$"+x.price.toFixed(2)+(x.lb?" per lb":" each")+", cost "+money(x.cost)+", charge "+money(x.charge)]),["Subtotal",money(l.reduce((t,x)=>t+x.charge,0))]])}).join("")}${TYPES.map(([type,name])=>{const l=poured.filter(x=>x.type==type);return l.length?`<h3>${name}</h3>`+rows(l.map(x=>[esc(x.name),x.priced?"$"+x.price.toFixed(2)+" each, cost "+money(x.cost)+", charge "+money(x.charge):"cost "+money(x.cost)])):""}).join("")}${things.length?`<h3>Materials and miscellaneous</h3>`+rows(things.map(x=>[esc(x.name),x.priced?"$"+x.each.toFixed(2)+" each, cost "+money(x.cost)+", charge "+money(x.charge):"cost "+money(x.cost)])):""}${rows([["Everything not itemized",money(fee)]])}`:""}
+ <h2>Staff (${h+3} paid hours each)</h2>${rows([["Servers",servers],["Bartenders",bar]])||""}
+ <h2>Costs</h2>${rows([["Drinks and ice",money(drinks)],["Food",money(food)],["Staff",money(labor)],["Materials and miscellaneous",miscCost?money(miscCost):""],["Overhead",overhead?money(overhead):""],["Total cost",money(cost)]])}
+ <p><small>Quantities include a buffer. Raw protein weighs more than cooked, so buy extra. The quote is before IVU. Enter your fixed costs and own hours under Overhead.</small></p>`;
+ const ivu=price*n("ivu")/100,total=price+ivu;
+ const listed=foodCharge+drinkCharge+miscCharge,listedCost=menuCost+drinkCovered+miscCovered;
+ $("out").querySelector(".quote").insertAdjacentHTML("afterend",`<h2>Your summary</h2>${rows([["Price before IVU",money(price)],["IVU ("+n("ivu")+"%)",money(ivu)],["Client pays",money(total)],["Your total cost",money(cost)],["Markup on itemized items",own?money(listed-listedCost):""],["Your total profit",money(price-cost)]])}<small>Only the client who hires you pays. Guests are not charged.</small>`);
+ if(!lines.length)$("out").querySelector(".quote").insertAdjacentHTML("beforeend","<div><small>Food cost is not included yet. Add food items.</small></div>");
+ [["cBeer",left.beer],["cWine",left.wine],["cLiq",left.liq],["cSoft",left.soft],["cWater",left.water],["cJuice",left.juice],["cIce",ice]].forEach(([id,q])=>{let t=$(id).parentNode.querySelector("small");if(!t){t=document.createElement("small");$(id).after(t)}t.textContent=q+" × $"+n(id).toFixed(2)+" = "+money(q*n(id))});
+ {let t=$("wage").parentNode.querySelector("small");if(!t){t=document.createElement("small");$("wage").after(t)}t.textContent=staff+" × "+(h+3)+" h × $"+n("wage").toFixed(2)+" = "+money(labor)}
+ renderDoc({g,h,price,ivu,total,lines,poured,staff,left});
+ const diets=[["dVeg","Vegetarian guests"],["dVegan","Vegan guests"],["dGluten","Gluten free guests"],["dDairy","Dairy free guests"],["dNuts","Nut allergies"],["dShell","Shellfish allergies"]].filter(x=>n(x[0])).map(x=>[x[1],n(x[0])]),dnote=$("dNotes").value.trim();
+ if(dnote)diets.push(["Notes",esc(dnote)]);
+ if(diets.length)$("out").querySelector(".quote").insertAdjacentHTML("afterend",`<h2>Allergies and diets</h2>${rows(diets)}`);
+ checkDate();
+ last={price,profit:price-cost,total};
+ $("mini").innerHTML=$("out").querySelector(".quote").outerHTML;
+ extras(g,h,price,total,things,[["Drinks and ice",drinks,"#2a9d8f"],["Food",food,"#e9a23b"],["Staff",labor,"#7b6fd0"],["Materials and miscellaneous",miscCost,"#c2577a"],["Overhead",overhead,"#8a9a97"],["Profit",price-cost,"#5cae3c"]],ice)}
+let done={},last={};
+function renderDoc({g,h,price,ivu,total,lines,poured,staff,left}){
+ const v=id=>esc($(id).value.trim()),cash=x=>"$"+(x||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const list=a=>a.length?"<ul>"+a.map(x=>`<li>${x}</li>`).join("")+"</ul>":"";
+ const row=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+ let due="7 days before the event",day="";
+ if($("date").value){const d=new Date($("date").value+"T12:00"),f={month:"long",day:"numeric",year:"numeric"},loc=lang=="es"?"es-PR":"en-US";day=d.toLocaleDateString(loc,f);d.setDate(d.getDate()-7);due=d.toLocaleDateString(loc,f)}
+ const food=lines.map(x=>esc(x.name)),brandTypes=poured.filter(x=>x.qty>0),drinks=brandTypes.map(x=>esc(x.name));
+ [["beer","Beers"],["wine","Wine"],["liq","Cocktails"],["soft","Soda"],["water","Water"],["juice","Juices"]].forEach(([k,name])=>{if(left[k]>0&&!brandTypes.some(x=>x.type==k))drinks.push(name)});
+ const cents=x=>Math.round(x*100)/100,p=cents(price),t=cents(total),dep=cents(t/2);
+ $("doc").innerHTML=`<h2>${v("biz")||"Catering quote"}</h2>${v("contact")?`<div>${v("contact")}</div>`:""}
+ <table>${v("client")?row("Prepared for",v("client")):""}${v("name")?row("Event",v("name")):""}${day?row("Date",day):""}${row("Start time",($("start").value||"18:00").replace(/^(\d+):(\d+).*/,(m,h,mm)=>(h%12||12)+":"+mm+(h<12?" AM":" PM")))}${row("Guests",g)}${row("Hours of service",h)}${staff?row("Service staff",staff):""}</table>
+ ${food.length?"<h2>Menu</h2>"+list(food):""}${drinks.length?"<h2>Drinks</h2>"+list(drinks):""}
+ <h2>Price</h2><table>${row("Catering service",cash(p))}${row("IVU ("+n("ivu")+"%)",cash(cents(t-p)))}${row("Total",cash(t))}${row("Deposit to book (50%)",cash(dep))}${row("Balance due "+due,cash(cents(t-dep)))}</table>
+ ${v("notes")?`<p style="white-space:pre-wrap">${v("notes")}</p>`:""}`;
+ $("sent").textContent=lines.length?"":"Add food items before sending this quote."}
+["biz","client","contact","notes"].forEach(id=>{if(id=="biz"||id=="contact")try{$(id).value=localStorage.getItem(id)??(id=="biz"?"Hector Catering":"")}catch(e){}$(id).oninput=()=>{if(id=="biz"||id=="contact")try{localStorage.setItem(id,$(id).value)}catch(e){}calc()}});
+$("print").onclick=()=>window.print();
+$("share").onclick=async()=>{const text=$("doc").innerText;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$("sent").textContent="Quote copied. Paste it into a message."}}catch(e){if(e.name!="AbortError")$("sent").textContent="This browser could not send the quote."}};
+const KEYS=["events","menu","bank","bottles","brands","misc","mbank","lang","biz","contact","drinks","overhead"];
+function showBackup(){let d="";try{d=localStorage.getItem("lastBackup")||""}catch(e){}$("bstat").textContent=d?"Last backup: "+d:"No backup yet."}
+$("backup").onclick=()=>{const data={app:"catering-planner"};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!==null)data[k]=v});const day=new Date().toLocaleDateString("en-CA"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="catering-backup-"+day+".json";document.body.append(a);a.click();a.remove();try{localStorage.setItem("lastBackup",day)}catch(e){}showBackup()};
+$("restore").onchange=async()=>{const file=$("restore").files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.app!="catering-planner")throw 0;
+  KEYS.slice(0,7).forEach(k=>{if(k in data&&!Array.isArray(JSON.parse(data[k])))throw 0});
+  KEYS.forEach(k=>{k in data?localStorage.setItem(k,data[k]):localStorage.removeItem(k)});location.reload()}catch(e){$("bstat").textContent="That file is not a valid backup."}};
+function extras(g,h,price,total,things,parts,ice){
+ const pct=v=>price?v/price*100:0,[hh,mm]=($("start").value||"18:00").split(":").map(Number),s=hh*60+mm;
+ const time=m=>{m=((m%1440)+1440)%1440;const H=Math.floor(m/60);return (H%12||12)+":"+String(m%60).padStart(2,"0")+(H<12?" AM":" PM")};
+ let due="7 days before the event";
+ if($("date").value){const d=new Date($("date").value+"T12:00");d.setDate(d.getDate()-7);due=d.toLocaleDateString(lang=="es"?"es-PR":"en-US",{month:"short",day:"numeric",year:"numeric"})}
+ const pack=[["Cups",g*3],["Plates",g*2],["Napkins",g*4],["Coolers (40 lb of ice each)",up(ice/40)],["Food warmers",$("style").value=="Buffet"&&$("meal").value=="Full meal"?up(g/25):0],["Trash bags",up(g/10)],["Serving utensils and openers","1 kit"],["First aid kit",1],...things.map(x=>[esc(x.name),x.qty])];
+ $("out").insertAdjacentHTML("beforeend",`<h2>Where the quote goes</h2><div class="bar">${parts.map(p=>`<span style="width:${pct(p[1])}%;background:${p[2]}"></span>`).join("")}</div><table>${parts.filter(p=>p[1]).map(p=>`<tr><td><span class="k" style="background:${p[2]}"></span>${p[0]}</td><td>${Math.round(pct(p[1]))}%</td></tr>`).join("")}</table>
+ <h2>Payments</h2><table><tr><td>Deposit to book (50%)</td><td>${money(total/2)}</td></tr><tr><td>Balance due ${due}</td><td>${money(total/2)}</td></tr></table>
+ <h2>Event day</h2><table>${[["Arrive and set up",s-120],["Start service",s],["Check ice, drinks and food",s+h*30],["End service and clean up",s+h*60],["Leave and count leftovers",s+h*60+60]].map(t=>`<tr><td>${t[0]}</td><td>${time(t[1])}</td></tr>`).join("")}</table>
+ <h2>Packing checklist</h2><table>${pack.filter(x=>x[1]).map(x=>`<tr><td><label><input type="checkbox" value="${x[0]}" ${done[x[0]]?"checked":""}>${x[0]}</label></td><td>${x[1]}</td></tr>`).join("")}</table>`)}
+document.querySelector("nav").onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelector("main").dataset.tab=t;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t==t));scrollTo(0,0)};
+$("out").onchange=e=>{done[e.target.value]=e.target.checked};
+let events=[];try{events=JSON.parse(localStorage.getItem("events"))||[]}catch(e){}
+function openEvent(ev){ids.forEach(id=>{if(id in ev)$(id).value=ev[id];else if(/^d[A-Z]|^address$/.test(id))$(id).value=""});done={...ev.done};menu=(ev.menu||[]).map(x=>upgrade({...x}));bottles=(ev.bottles||[]).map(x=>({...x}));on=new Set(ev.drinks||["beer","wine","liq","water","ice",...bottles.map(x=>x.type)]);keepOn();misc=(ev.misc||[]).map(x=>({...x}));keepM();drawMisc();keepB();drawBottles();$("fee").value=ev.fee||"";keep();drawMenu();calc()}
+function list(msg){
+ const today=new Date().toLocaleDateString("en-CA"),next=events.filter(e=>e.date>=today),sum=key=>money(next.reduce((t,e)=>t+(e[key]||0),0));
+ $("saved").textContent=msg||(next.length?`Upcoming saved events: ${next.length}. Quoted ${sum("price")}, expected profit ${sum("profit")}.`:"");
+ events.forEach((ev,i)=>{const p=document.createElement("p"),o=document.createElement("button"),x=document.createElement("button");
+  o.textContent=(ev.name||"Untitled event")+" "+(ev.date||"");x.textContent="Delete";
+  o.onclick=()=>openEvent(ev);
+  x.onclick=()=>{events.splice(i,1);store()};p.append(o," ",x);$("saved").append(p)})}
+const persist=()=>{try{localStorage.setItem("events",JSON.stringify(events));return true}catch(e){return false}};
+function checkDate(){const d=$("date").value,o=d?events.filter(e=>e.date==d&&e.name!=$("name").value):[];$("clash").textContent=o.length?"This date already has a booking: "+o.map(e=>e.name||"?").join(", "):""}
+let shown=new Date(),picked="";shown.setDate(1);
+function addToCalendar(e){
+ const p=x=>String(x).padStart(2,"0"),f=d=>d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"T"+p(d.getHours())+p(d.getMinutes())+"00",t=x=>String(x||"").replace(/[\\;,]/g,"\\$&").replace(/\r?\n/g,"\\n");
+ const from=new Date(e.date+"T"+(e.start||"12:00")),to=new Date(from.getTime()+(+e.hours||4)*36e5);
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Catering planner//EN","BEGIN:VEVENT","UID:"+encodeURIComponent((e.name||"event")+"-"+e.date)+"@catering","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),"DTSTART:"+f(from),"DTEND:"+f(to),"SUMMARY:"+t(e.name||"Catering"),"LOCATION:"+t(e.address),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t(e.name||"Catering"),"TRIGGER:-P1D","END:VALARM","END:VEVENT","END:VCALENDAR",""].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="catering-"+e.date+".ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function drawHist(){
+ const es=lang=="es",q=$("histq"),list=$("histlist"),word=q.value.trim().toLowerCase(),now=new Date(),today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+ q.placeholder=es?"Buscar eventos":"Search events";q.setAttribute("aria-label",q.placeholder);list.textContent="";
+ const found=events.filter(e=>((e.name||"")+" "+(e.date||"")).toLowerCase().includes(word));
+ if(!found.length){const t=document.createElement("p");t.textContent=events.length?"No matching events.":"No events yet. Save an event to see it here.";list.append(t)}
+ [["Upcoming",found.filter(e=>!e.date||e.date>=today).sort((a,b)=>(a.date||"9999").localeCompare(b.date||"9999"))],["Past",found.filter(e=>e.date&&e.date<today).sort((a,b)=>b.date.localeCompare(a.date))]].forEach(([title,group])=>{if(!group.length)return;const h=document.createElement("h3");h.textContent=title;list.append(h);
+  group.forEach(e=>{const b=document.createElement("button"),n=document.createElement("b"),d=document.createElement("small");b.type="button";b.className="ev";n.textContent=e.name||"Untitled event";
+   d.textContent=e.date?new Date(e.date+"T12:00").toLocaleDateString(es?"es-PR":"en-US",{day:"numeric",month:"short",year:"numeric"}):"No date";
+   b.append(n,d);b.onclick=()=>{openEvent(e);$("hist").close();document.querySelector('nav [data-t=plan]').click();scrollTo(0,0)};list.append(b)})})}
+$("menubtn").onclick=()=>{$("histq").value="";drawHist();$("hist").showModal()};$("histclose").onclick=()=>$("hist").close();$("histq").oninput=drawHist;
+$("hist").onclick=e=>{if(e.target==$("hist")&&e.offsetX>$("hist").offsetWidth)$("hist").close()};
+function drawBook(){
+ const loc=lang=="es"?"es-PR":"en-US",y=shown.getFullYear(),m=shown.getMonth(),cal=$("cal");
+ $("month").textContent=shown.toLocaleDateString(loc,{month:"long",year:"numeric"});cal.textContent="";
+ for(let i=0;i<7;i++){const h=document.createElement("small");h.textContent=new Date(2023,0,1+i).toLocaleDateString(loc,{weekday:"narrow"});cal.append(h)}
+ for(let i=0;i<new Date(y,m,1).getDay();i++)cal.append(document.createElement("span"));
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),count=events.filter(e=>e.date==key).length,c=document.createElement("button");c.type="button";c.textContent=d;if(count){c.className=count>1?"dbl":"has";c.setAttribute("aria-label",key+": "+count)}c.onclick=()=>{picked=key;drawBook()};cal.append(c)}
+ const day=$("daylist"),here=events.filter(e=>e.date==picked);day.textContent="";
+ if(picked){const t=document.createElement("p");t.textContent=here.length?picked:"No bookings on "+picked;day.append(t);
+  if(here.length>1){const w=document.createElement("p");w.className="warn";w.textContent="Double booking: check staff and equipment.";day.append(w)}
+  here.forEach(e=>{const o=document.createElement("button");o.type="button";o.textContent=(e.name||"Untitled event")+" "+(e.start||"");o.onclick=()=>{openEvent(e);document.querySelector('nav [data-t=plan]').click()};day.append(o," ")})}
+ const box=$("pays");box.textContent=events.length?"":"Save an event to track its payments.";
+ const sum=document.createElement("p"),owed=e=>Math.round(((e.total??(e.price||0)*(1+(+(e.ivu??11.5)||0)/100))-(+e.pay?.dep||0)-(+e.pay?.bal||0))*100)/100,cash=x=>"$"+x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const totals=()=>sum.textContent="Total still owed: "+cash(events.reduce((t,e)=>t+Math.max(0,owed(e)),0));
+ if(events.length){totals();box.append(sum)}
+ events.forEach(e=>{const row=document.createElement("div"),h=document.createElement("b"),info=document.createElement("div"),g=document.createElement("div");row.className="pay";g.className="g";h.textContent=(e.name||"Untitled event")+" "+(e.date||"");
+  const status=()=>{const o=owed(e);info.textContent=o>0?"Owes "+cash(o):"Paid in full"};
+  [["dep","Deposit paid ($)"],["bal","Balance paid ($)"]].forEach(([k,text])=>{const l=document.createElement("label"),x=document.createElement("input");x.type="number";x.min=0;x.step="any";x.value=e.pay?.[k]??"";x.oninput=()=>{e.pay={...e.pay,[k]:x.value};persist();status();totals()};l.append(text,x);g.append(l)});
+  status();row.append(h,info,g);if(e.date){const c=document.createElement("button");c.type="button";c.textContent="Add to phone calendar";c.onclick=()=>addToCalendar(e);row.append(c)}box.append(row)})}
+$("prev").onclick=()=>{shown.setMonth(shown.getMonth()-1);drawBook()};$("next").onclick=()=>{shown.setMonth(shown.getMonth()+1);drawBook()};
+document.querySelector("nav").addEventListener("click",e=>{if(e.target.dataset.t=="book")drawBook()});
+function store(){let m="";try{localStorage.setItem("events",JSON.stringify(events))}catch(e){m="This browser could not save the event."}list(m);checkDate()}
+$("save").onclick=()=>{const ev={...Object.fromEntries(ids.map(id=>[id,$(id).value])),...last,done:{...done},menu:menu.map(x=>({...x})),bottles:bottles.map(x=>({...x})),drinks:[...on],pay:events.find(e=>e.name==$("name").value&&e.date==$("date").value)?.pay,misc:misc.map(x=>({...x}))},i=events.findIndex(e=>e.name==ev.name&&e.date==ev.date);i<0?events.push(ev):events[i]=ev;events.sort((a,b)=>a.date.localeCompare(b.date));store()};
+const ES={'Your events sync to your account. You can also download a backup copy to keep.':'Tus eventos se sincronizan con tu cuenta. También puedes descargar una copia de respaldo.','Event history':'Historial de eventos','Close':'Cerrar','Upcoming':'Próximos','Past':'Pasados','No date':'Sin fecha','No matching events.':'No hay eventos que coincidan.','No events yet. Save an event to see it here.':'Todavía no hay eventos. Guarda uno para verlo aquí.','Event address':'Dirección del evento','Add to phone calendar':'Añadir al calendario del teléfono','Bookings':'Reservas','Previous month':'Mes anterior','Allergies and diets':'Alergias y dietas','Vegetarian guests':'Invitados vegetarianos','Vegan guests':'Invitados veganos','Gluten free guests':'Invitados sin gluten','Dairy free guests':'Invitados sin lácteos','Nut allergies':'Alergias a nueces','Shellfish allergies':'Alergias a mariscos','Other allergies or notes (no guest names needed)':'Otras alergias o notas (sin nombres de invitados)','Notes':'Notas','Double booking: check staff and equipment.':'Dos eventos el mismo día: revisa personal y equipo.','Save an event to track its payments.':'Guarda un evento para llevar sus pagos.','Paid in full':'Pagado completo','Deposit paid ($)':'Depósito pagado ($)','Balance paid ($)':'Balance pagado ($)','By batch':'Por tanda','Servings per batch':'Porciones por tanda','Cost per batch ($)':'Costo por tanda ($)','Price you charge per serving ($)':'Precio que cobras por porción ($)','Enter how many servings one batch makes.':'Escribe cuántas porciones rinde una tanda.','Overhead':'Gastos generales','Monthly fixed costs: vehicle, insurance, permits ($)':'Gastos fijos al mes: vehículo, seguros, permisos ($)','Events per month':'Eventos por mes','Your own hours on this event':'Tus horas en este evento','Your pay per hour ($)':'Tu pago por hora ($)',"Add what this event needs":"Añade lo que necesita el evento","Remove drink":"Quitar bebida",'Client quote':'Cotización','Your business name':'Nombre de tu negocio','Client name':'Nombre del cliente','Your phone or email':'Tu teléfono o correo','Notes or terms for the client':'Notas o términos para el cliente','Print or save as PDF':'Imprimir o guardar PDF','Send as text':'Enviar como texto','Catering quote':'Cotización de catering','Prepared for':'Preparado para','Guests':'Invitados','Service staff':'Personal de servicio','Menu':'Menú','Drinks':'Bebidas','Price':'Precio','Catering service':'Servicio de catering','Total':'Total','Add food items before sending this quote.':'Añade la comida antes de enviar esta cotización.','Quote copied. Paste it into a message.':'Cotización copiada. Pégala en un mensaje.','This browser could not send the quote.':'Este navegador no pudo enviar la cotización.','Backup':'Respaldo','Your events sync to your account. You can also download a backup copy to keep.':'Tus datos se guardan solo en este equipo. Descarga un respaldo después de cada evento y guárdalo en tu correo o nube.','Download backup':'Descargar respaldo','Restore a backup (replaces the data on this device)':'Restaurar un respaldo (reemplaza los datos de este equipo)','No backup yet.':'Todavía no hay respaldo.','That file is not a valid backup.':'Ese archivo no es un respaldo válido.','Cocktails':'Cócteles','Juices':'Jugos',"Type to add an item":"Escribe para añadir un artículo","Saved items":"Artículos guardados","Items you add are saved here.":"Los artículos que añadas se guardan aquí.","Number of servers":"Número de meseros","Number of bartenders":"Número de bartenders","Liquor and cocktails":"Licor y cócteles","Ice":"Hielo","Add brand":"Añadir marca","Food cost is not included yet. Add food items.":"Todavía no incluye el costo de la comida. Añade platos.","Beers (total)":"Cervezas (total)","Wine bottles (total)":"Botellas de vino (total)","Cocktails (total)":"Cócteles (total)","Beer (%)":"Cerveza (%)","Wine (%)":"Vino (%)","Cocktails (%)":"Cócteles (%)","Water bottles (total)":"Botellas de agua (total)","Sodas (total)":"Refrescos (total)","Juices (total)":"Jugos (total)","Per juice ($)":"Por jugo ($)","Juice":"Jugo","Juices":"Jugos","Add juice":"Añadir jugo","Type to add food":"Escribe para añadir comida","Add an item":"Añadir de la lista","Write a new item":"Escribir uno nuevo","Breakfast":"Desayuno","Lunch":"Almuerzo","Dinner":"Cena","Charcuterie boards":"Tablas de charcutería","Empanadas":"Empanadillas","Add breakfast item":"Añadir desayuno","Add lunch item":"Añadir almuerzo","Add dinner item":"Añadir cena","Add board":"Añadir tabla","Add empanadas":"Añadir empanadillas","By quantity":"Por cantidad","IVU sales tax (%)":"IVU (%)","Price before IVU":"Precio antes del IVU","Start typing and tap a match. Your main food and appetizers replace the general estimate. Desserts are added on top.":"Empieza a escribir y toca una opción. Tus platos principales y aperitivos reemplazan el estimado general. Los postres se suman aparte.","Drinks by brand":"Bebidas por marca","Only the drinks you add are counted. Leave a total blank to use the estimate shown in gray.":"Solo se cuentan las bebidas que añadas. Deja un total en blanco para usar el estimado en gris.","Add alcohol":"Añadir alcohol","Add water":"Añadir agua","Add soda":"Añadir refresco","Add other drink":"Añadir otra bebida","Water":"Agua","Other drinks":"Otras bebidas","Brand or drink name":"Marca o nombre de la bebida","Soda":"Refresco","Quantity (blank to calculate)":"Cantidad (en blanco para calcular)","Materials and miscellaneous":"Materiales y misceláneos","Plates, cups, tables, decorations, gas, transport and anything else you bring or pay for.":"Platos, vasos, mesas, decoraciones, gasolina, transporte y todo lo demás que lleves o pagues.","Add item":"Añadir artículo","Item":"Artículo","Quantity":"Cantidad","Markup each ($)":"Ganancia añadida por unidad ($)","Your summary":"Tu resumen","Client pays":"El cliente paga","Your total cost":"Tu costo total","Markup on itemized items":"Ganancia en artículos detallados","Your total profit":"Tu ganancia total","Only the client who hires you pays. Guests are not charged.":"Solo paga el cliente que te contrata. A los invitados no se les cobra.","Alcohol bottles by brand":"Botellas de alcohol por marca","Add each brand you will serve. Leave the number of bottles blank to use the drink mix.":"Añade cada marca que se va a servir. Deja la cantidad de botellas en blanco para usar la mezcla de bebidas.","Add bottle":"Añadir botella","Type of drink":"Tipo de bebida","Liquor":"Licor","Brand":"Marca","Bottles (blank to calculate)":"Botellas (en blanco para calcular)","Your cost per bottle ($)":"Tu costo por botella ($)","Price you charge per bottle ($)":"Precio que cobras por botella ($)","Charge for everything not itemized ($, blank to calculate)":"Cobro por todo lo no detallado ($, en blanco para calcular)","Everything not itemized":"Todo lo no detallado","Pounds bought":"Libras compradas","Price you paid per lb ($)":"Precio que pagaste por libra ($)","Markup per lb ($)":"Ganancia añadida por libra ($)","Saved foods":"Comidas guardadas","Choose a saved food":"Escoge una comida guardada","Foods you type are saved here.":"Las comidas que escribas se guardan aquí.","How to measure":"Cómo medir","By serving":"Por porción","By pound":"Por libra","Pounds per guest":"Libras por invitado","Your cost per lb ($)":"Tu costo por libra ($)","Price you charge per lb ($)":"Precio que cobras por libra ($)","Total pounds (blank to calculate)":"Libras totales (en blanco para calcular)","Appetizers":"Aperitivos","Main food":"Plato principal","Desserts":"Postres","Add appetizer":"Añadir aperitivo","Add main dish":"Añadir plato principal","Add dessert":"Añadir postre","Subtotal":"Subtotal","Everything not on the menu":"Todo lo que no está en el menú","Charge for everything not on the menu ($, blank to calculate)":"Cobro por todo lo que no está en el menú ($, en blanco para calcular)",'Catering event planner':'Planificador de eventos de catering','Enter the event and get what to buy, who to schedule and what to charge.':'Entra los datos del evento y ve qué comprar, a quién programar y cuánto cobrar.','Plan event':'Planificar evento','Event details':'Detalles del evento','Event':'Evento','Event name':'Nombre del evento','Date':'Fecha','Start time':'Hora de inicio','Adults':'Adultos','Children':'Niños','Hours of service':'Horas de servicio','Food':'Comida','Full meal':'Completa','Appetizers only':'Aperitivos','Service':'Servicio','Buffet':'Bufé','Plated':'Emplatado','Location':'Lugar','Indoors':'Interior','Outdoors':'Exterior','Food menu':'Menú de comida','Items you add here replace the general food estimate.':'Los platos que añadas aquí reemplazan el estimado general de comida.','Add food item':'Añadir plato','Charge for drinks, staff and other ($, blank to calculate)':'Cobro por bebidas, personal y otros ($, en blanco para calcular)','Food name':'Nombre del plato','Servings per guest':'Porciones por invitado','Your cost each ($)':'Tu costo por unidad ($)','Price you charge each ($)':'Precio que cobras por unidad ($)','Remove':'Quitar','Drinks':'Bebidas','Beer':'Cerveza','Wine':'Vino','Cocktails':'Cócteles','No alcohol':'Sin alcohol','Your costs (examples, change them)':'Tus costos (ejemplos, cámbialos)','Per beer ($)':'Por cerveza ($)','Per wine bottle ($)':'Por botella de vino ($)','Per liquor bottle ($)':'Por botella de licor ($)','Per soft drink ($)':'Por refresco ($)','Per water ($)':'Por agua ($)','Ice per lb ($)':'Hielo por libra ($)','Mixer per cocktail ($)':'Mezclador por cóctel ($)','Per appetizer ($)':'Por aperitivo ($)','Protein per lb ($)':'Proteína por libra ($)','Side per serving ($)':'Acompañante por porción ($)','Staff pay per hour ($)':'Pago al personal por hora ($)','Rentals, transport, other ($)':'Alquileres, transporte, otros ($)','Target profit (%)':'Ganancia deseada (%)','Save event':'Guardar evento','Your quote':'Tu cotización','Suggested quote':'Cotización sugerida','Beers':'Cervezas','Wine bottles (750 ml)':'Botellas de vino (750 ml)','Liquor bottles (750 ml)':'Botellas de licor (750 ml)','Soft drinks':'Refrescos','Waters (500 ml)':'Aguas (500 ml)','Ice (lb)':'Hielo (lb)','Appetizer pieces':'Piezas de aperitivo','Protein, cooked (lb)':'Proteína cocida (lb)','Side servings':'Porciones de acompañantes','Menu pricing':'Precios del menú','Drinks, staff and other charge':'Cobro por bebidas, personal y otros','Servers':'Meseros','Bartenders':'Bartenders','Costs':'Costos','Drinks and ice':'Bebidas y hielo','Staff':'Personal','Other':'Otros','Total cost':'Costo total','Quantities include a buffer. Raw protein weighs more than cooked, so buy extra. The quote is before IVU. Enter your fixed costs and own hours under Overhead.':'Las cantidades incluyen un margen extra. La proteína cruda pesa más que la cocida, así que compra de más. La cotización es antes del IVU. Entra tus gastos fijos y tus horas en Gastos generales.','Where the quote goes':'Distribución de la cotización','Profit':'Ganancia','Payments':'Pagos','Deposit to book (50%)':'Depósito para reservar (50%)','Event day':'Día del evento','Arrive and set up':'Llegada y montaje','Start service':'Comienza el servicio','Check ice, drinks and food':'Revisar hielo, bebidas y comida','End service and clean up':'Fin del servicio y limpieza','Leave and count leftovers':'Salida y conteo de sobrantes','Packing checklist':'Lista de empaque','Cups':'Vasos','Plates':'Platos','Napkins':'Servilletas','Coolers (40 lb of ice each)':'Neveritas (40 lb de hielo cada una)','Food warmers':'Calentadores de comida','Trash bags':'Bolsas de basura','Serving utensils and openers':'Utensilios de servir y abridores','First aid kit':'Botiquín de primeros auxilios','Delete':'Borrar','This browser could not save the event.':'Este navegador no pudo guardar el evento.'};
+const RX=[[/^This date already has a booking: (.*)$/,"Esta fecha ya tiene una reserva: $1"],[/^No bookings on (.*)$/,"No hay reservas el $1"],[/^Total still owed: (.*)$/,"Total pendiente de cobro: $1"],[/^Owes (.*)$/,"Debe $1"],[/^(.*) \(batches\)$/,"$1 (tandas)"],[/^Cost per serving: (.*)$/,"Costo por porción: $1"],[/^Last backup: (.*)$/,"Último respaldo: $1"],[/^Add "(.*)"$/,'Añadir "$1"'],[/^(.*) \(units\)$/,"$1 (unidades)"],[/^(.*) \(bottles\)$/,"$1 (botellas)"],[/^cost (\$[^,]*)$/,"costo $1"],[/^Selling price (.*) per lb, total charge (.*), profit (.*)$/,"Precio de venta $1 por libra, cobro total $2, ganancia $3"],[/^(.*) per guest, (.*) profit$/,"$1 por invitado, $2 de ganancia"],[/^(.*) profit$/,"$1 de ganancia"],[/^Shopping list \((.*) guests\)$/,"Lista de compras ($1 invitados)"],[/^Staff \((.*) paid hours each\)$/,"Personal ($1 horas pagadas cada uno)"],[/^(.*) \(servings\)$/,"$1 (porciones)"],[/^(.*) per lb, cost (.*), charge (.*)$/,"$1 por lb, costo $2, cobro $3"],[/^(.*) each, cost (.*), charge (.*)$/,"$1 c/u, costo $2, cobro $3"],[/^Balance due 7 days before the event$/,"Balance a pagar 7 días antes del evento"],[/^Balance due (.*)$/,"Balance a pagar el $1"],[/^Upcoming saved events: (.*)\. Quoted (.*), expected profit (.*)\.$/,"Eventos guardados próximos: $1. Cotizado $2, ganancia esperada $3."],[/^Untitled event(.*)$/,"Evento sin nombre$1"],[/^1 kit$/,"1 juego"]];
+let lang="es";try{lang=localStorage.getItem("lang")||lang}catch(e){}
+function tr(node){
+ if(node.nodeType==1){if(node.tagName!="SCRIPT")node.childNodes.forEach(tr);return}
+ if(node.nodeType!=3)return;
+ if(node._en===undefined)node._en=node.nodeValue;
+ const t=node._en.trim();let v=node._en;
+ if(lang=="es"&&t){let r=ES[t];if(r===undefined){const m=RX.find(x=>x[0].test(t));if(m)r=t.replace(m[0],m[1])}if(r!==undefined)v=node._en.replace(t,()=>r)}
+ if(node.nodeValue!==v)node.nodeValue=v}
+new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(tr))).observe(document.querySelector("main"),{childList:true,subtree:true});
+function setLang(l){lang=l;try{localStorage.setItem("lang",l)}catch(e){}document.documentElement.lang=l;document.title=l=="es"?ES["Catering event planner"]:"Catering event planner";document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l==l));calc();drawBook();tr(document.querySelector("main"))}
+document.getElementById("lang").onclick=e=>{if(e.target.dataset.l)setLang(e.target.dataset.l)};
+const OH=["oMonth","oEvents","oRate"];try{const o=JSON.parse(localStorage.getItem("overhead"))||{};OH.forEach(id=>$(id).value=o[id]??"")}catch(e){}
+OH.forEach(id=>$(id).addEventListener("input",()=>{try{localStorage.setItem("overhead",JSON.stringify(Object.fromEntries(OH.map(k=>[k,$(k).value]))))}catch(e){}}));
+f.oninput=calc;calc();list();showBackup();setLang(lang);
+</script><div id="gate" role="dialog" aria-modal="true" aria-labelledby="gtitle"><form id="gform"><h2 id="gtitle">Hector Catering</h2><p id="gmsg" role="status">Conectando… / Connecting…</p><div id="gfields" hidden><label><span id="gl1"></span><input id="gemail" type="email" autocomplete="username" required></label><label><span id="gl2"></span><input id="gpass" type="password" autocomplete="current-password" required></label><button id="gin"></button><button type="button" id="gforgot"></button></div><button type="button" id="gout" hidden></button></form></div>
+<style>#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}#gate[hidden]{display:none}#gform{width:min(100%,340px);display:grid;gap:12px;text-align:center}#gfields{display:grid;gap:12px}#gfields[hidden]{display:none}#gfields label{text-align:left}#gin{width:100%;background:var(--blue);color:#fff;font-weight:600}#account{text-align:center;font-size:.85rem;color:var(--mute)}@media print{#gate,#account{display:none!important}}</style>
+<script type="module">
+const cfg={apiKey:"AIzaSyDPQpvJhv_Ly5QRNQviCbbyIwSjtJ1Qq3M",authDomain:"hector-catering.firebaseapp.com",projectId:"hector-catering",storageBucket:"hector-catering.firebasestorage.app",messagingSenderId:"316038883295",appId:"1:316038883295:web:07a4073d4087dca0b1866a"};
+const SDK="https://www.gstatic.com/firebasejs/13.5.1/firebase-";
+const SHARED=["bank","brands","mbank","biz","contact","overhead"];
+const q=id=>document.getElementById(id),es=()=>lang!="en",T=(s,e)=>es()?s:e;
+const say=(s,e)=>q("gmsg").textContent=T(s,e);
+const rawSet=Storage.prototype.setItem,save=(k,v)=>{try{rawSet.call(localStorage,k,v)}catch(e){}},read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const eid=e=>encodeURIComponent((e.name||"")+"|"+(e.date||"")).slice(0,500);
+const toMap=list=>new Map(list.map(e=>[eid(e),JSON.stringify(e)]));
+const localEvents=()=>{try{return JSON.parse(read("events"))||[]}catch(e){return[]}};
+let A,F;
+try{const[a,b,c]=await Promise.all([import(SDK+"app.js"),import(SDK+"auth.js"),import(SDK+"firestore.js")]);
+ const app=a.initializeApp(cfg);A={...b,auth:b.getAuth(app)};
+ let db;try{db=c.initializeFirestore(app,{localCache:c.persistentLocalCache({tabManager:c.persistentMultipleTabManager()})})}catch(e){db=c.getFirestore(app)}
+ F={...c,db};start()}
+catch(e){say("No se pudo conectar. Revisa el internet y vuelve a abrir la página.","Could not connect. Check your internet and reopen the page.")}
+
+function start(){
+ const{auth}=A,{db}=F,evCol=()=>F.collection(db,"business","main","events"),setCol=()=>F.collection(db,"business","main","settings");
+ let ready=false,known=new Map(),sent={},stops=[];
+ const fail=e=>{ready=false;q("gate").hidden=false;q("gfields").hidden=true;q("gout").hidden=false;q("gout").textContent=T("Salir","Sign out");
+  if(e&&e.code=="permission-denied")say("Esta cuenta no tiene acceso. Revisa el UID en las reglas de la base de datos.","This account does not have access. Check the UID in the database rules.");
+  else say("No se pudo sincronizar. Revisa el internet y vuelve a abrir la página.","Could not sync. Check your internet and reopen the page.")};
+ const write=p=>p.catch(fail);
+ function pushEvents(list){const next=toMap(list);
+  next.forEach((json,id)=>{if(known.get(id)!==json)write(F.setDoc(F.doc(evCol(),id),{json}))});
+  known.forEach((_,id)=>{if(!next.has(id))write(F.deleteDoc(F.doc(evCol(),id)))});
+  known=next}
+ function pushSetting(k,v){if(sent[k]===v)return;sent[k]=v;write(F.setDoc(F.doc(setCol(),k),{json:v}))}
+ Storage.prototype.setItem=function(k,v){rawSet.call(this,k,v);if(this!==localStorage||!ready)return;
+  if(k=="events")pushEvents(JSON.parse(v));else if(SHARED.includes(k))pushSetting(k,String(v))};
+
+ const redraw=()=>{list();drawBook();calc();tr(document.querySelector("main"))};
+ function takeEvents(snap){
+  if(snap.metadata.hasPendingWrites||(snap.metadata.fromCache&&snap.empty))return;
+  const arr=snap.docs.map(d=>JSON.parse(d.data().json)).sort((a,b)=>(a.date||"").localeCompare(b.date||"")),next=toMap(arr),now=toMap(localEvents());
+  known=next;if(next.size==now.size&&[...next].every(([id,j])=>now.get(id)===j))return;
+  events=arr;save("events",JSON.stringify(arr));redraw()}
+ function apply(k,v){
+  sent[k]=v;if(read(k)===v)return;save(k,v);
+  if(k=="bank"){bank=JSON.parse(v);drawBank()}
+  else if(k=="mbank"){mbank=JSON.parse(v);drawMbank()}
+  else if(k=="brands")brands=JSON.parse(v);
+  else if(k=="overhead"){const o=JSON.parse(v);OH.forEach(id=>$(id).value=o[id]??"")}
+  else $(k).value=v;
+  calc()}
+
+ async function firstSync(){
+  const[ev,set]=await Promise.all([F.getDocsFromServer(evCol()),F.getDocsFromServer(setCol())]);
+  const cloud=new Map(ev.docs.map(d=>[d.id,d.data().json]));
+  for(const[id,json]of toMap(localEvents()))if(!cloud.has(id)){await F.setDoc(F.doc(evCol(),id),{json});cloud.set(id,json)}
+  const arr=[...cloud.values()].map(j=>JSON.parse(j)).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  known=cloud;events=arr;save("events",JSON.stringify(arr));
+  const have=new Map(set.docs.map(d=>[d.id,d.data().json]));
+  for(const k of SHARED){if(have.has(k))apply(k,have.get(k));else if(read(k)!==null){sent[k]=read(k);await F.setDoc(F.doc(setCol(),k),{json:read(k)})}}
+  save("synced","1");redraw()}
+
+ function listen(){
+  stops.push(F.onSnapshot(evCol(),{includeMetadataChanges:true},takeEvents,fail));
+  stops.push(F.onSnapshot(setCol(),s=>{if(s.metadata.hasPendingWrites)return;s.docs.forEach(d=>{if(SHARED.includes(d.id))apply(d.id,d.data().json)})},fail))}
+
+ function account(user){let p=q("account");if(!p){p=document.createElement("p");p.id="account";document.querySelector("main").append(p)}
+  p.textContent="";const s=document.createElement("span"),b=document.createElement("button");b.type="button";
+  const paint=()=>{s.textContent=T("Sincronizado como ","Synced as ")+user.email+" ";b.textContent=T("Salir","Sign out")};paint();b.onclick=leave;p.append(s,b);
+  q("lang").addEventListener("click",()=>setTimeout(paint))}
+
+ async function leave(){
+  if(ready){const done=await Promise.race([F.waitForPendingWrites(db).then(()=>true),new Promise(r=>setTimeout(()=>r(false),8000))]);
+   if(!done){alert(T("Hay cambios sin enviar. Conéctate a internet antes de salir.","Some changes have not been sent. Connect to the internet before signing out."));return}}
+  ready=false;stops.forEach(s=>s());
+  ["events","menu","bank","bottles","brands","misc","mbank","biz","contact","drinks","overhead","synced","lastBackup"].forEach(k=>localStorage.removeItem(k));
+  await A.signOut(auth);location.reload()}
+
+ q("restore").addEventListener("change",()=>{ready=false;localStorage.removeItem("synced")},true);
+ function form(){q("gl1").textContent=T("Correo","Email");q("gl2").textContent=T("Contraseña","Password");q("gin").textContent=T("Entrar","Sign in");q("gforgot").textContent=T("Olvidé mi contraseña","Forgot password");say("Entra para ver tus eventos.","Sign in to see your events.");q("gfields").hidden=false}
+ q("gform").onsubmit=async e=>{e.preventDefault();say("Entrando…","Signing in…");
+  try{await A.signInWithEmailAndPassword(auth,q("gemail").value.trim(),q("gpass").value)}
+  catch(err){if(err.code=="auth/network-request-failed")say("Sin conexión a internet.","No internet connection.");else say("Correo o contraseña incorrectos.","Wrong email or password.")}};
+ q("gforgot").onclick=async()=>{const m=q("gemail").value.trim();if(!m)return say("Escribe tu correo arriba primero.","Type your email above first.");
+  try{await A.sendPasswordResetEmail(auth,m);say("Si la cuenta existe, recibirás un correo.","If the account exists, you will get an email.")}catch(err){say("No se pudo enviar.","Could not send.")}};
+ q("gout").onclick=leave;
+
+ A.onAuthStateChanged(auth,async user=>{
+  if(!user){ready=false;form();return}
+  q("gfields").hidden=true;say("Cargando tus eventos…","Loading your events…");
+  try{if(!read("synced"))await firstSync();else known=toMap(localEvents());
+   SHARED.forEach(k=>sent[k]=read(k));ready=true;account(user);listen();q("gate").hidden=true}
+  catch(e){fail(e)}})}
+</script>
+</body></html>
